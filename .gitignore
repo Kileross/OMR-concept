@@ -1,0 +1,29 @@
+# python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# virtual env
+.venv/
+env/
+venv/
+
+# vscode
+.vscode/
+
+# logs
+*.log
+
+# outputs
+outputs/
+
+# datasets
+data/
+
+# checkpoints
+models/checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
