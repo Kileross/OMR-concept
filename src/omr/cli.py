@@ -10,20 +10,12 @@ from omr.pipeline import run_pipeline
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="OMR pipeline")
-    parser.add_argument(
-        "--input",
-        required=True,
-        help="Ruta de la imagen de entrada",
-    )
-    parser.add_argument(
-        "--output",
-        required=True,
-        help="Ruta del archivo MusicXML de salida",
-    )
+    parser.add_argument("--input", required=True, help="Ruta de la imagen de entrada")
+    parser.add_argument("--output", required=True, help="Ruta del MusicXML de salida")
     parser.add_argument(
         "--debug-dir",
         default="outputs/debug",
-        help="Directorio para imágenes de depuración",
+        help="Directorio para depuración",
     )
     return parser
 
@@ -46,6 +38,7 @@ def main() -> None:
         print(f"[OK] Imagen cargada: {input_path}")
         print(f"[OK] MusicXML guardado en: {output_path}")
         print(f"[OK] Archivos de depuración en: {debug_dir}")
+        print(f"[OK] Errores de validación: {len(result.validation_errors)}")
 
     except Exception as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)

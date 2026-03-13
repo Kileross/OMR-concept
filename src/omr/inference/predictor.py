@@ -1,22 +1,32 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
-
-
-@dataclass
-class Symbol:
-    kind: str
-    x: int
-    y: int
-    confidence: float
+from omr.symbols.types import Symbol, StaffRegion, BBox
 
 
 class DummyPredictor:
-    def predict(self, image, staves: list[tuple[int, int, int, int]]) -> list[Symbol]:
+    def predict(self, image, staves: list[StaffRegion]) -> list[Symbol]:
         symbols: list[Symbol] = []
 
-        for idx, (_, y1, _, y2) in enumerate(staves):
-            center_y = (y1 + y2) // 2
-            symbols.append(Symbol(kind="notehead", x=100 + idx * 50, y=center_y, confidence=0.9))
+        for idx, staff in enumerate(staves):
+            bbox = staff.bbox
+            center_y = bbox.center_y
+
+            symbol_bbox = BBox(
+                x1=bbox.x1 + 40,
+                y1=max(0, center_y - 6),
+                x2=bbox.x1 + 52,
+                y2=center_y + 6,
+            )
+
+            symbols.append(
+                Symbol(
+                    kind="notehead",
+                    x=symbol_bbox.center_x,
+                    y=symbol_bbox.center_y,
+                    confidence=0.90,
+                    bbox=symbol_bbox,
+                    staff_index=idx,
+                )
+            )
 
         return symbols

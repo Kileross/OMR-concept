@@ -3,12 +3,14 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
+from omr.preprocessing.binarize import to_grayscale, binarize_otsu
+
 
 def correct_skew(image: np.ndarray) -> np.ndarray:
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-    _, thresh = cv2.threshold(gray, 180, 255, cv2.THRESH_BINARY_INV)
+    gray = to_grayscale(image)
+    binary = binarize_otsu(gray)
 
-    coords = np.column_stack(np.where(thresh > 0))
+    coords = np.column_stack(np.where(binary > 0))
     if len(coords) == 0:
         return image
 
@@ -17,8 +19,6 @@ def correct_skew(image: np.ndarray) -> np.ndarray:
 
     if angle < -45:
         angle = 90 + angle
-    else:
-        angle = angle
 
     if abs(angle) < 0.3:
         return image
@@ -26,6 +26,7 @@ def correct_skew(image: np.ndarray) -> np.ndarray:
     h, w = image.shape[:2]
     center = (w // 2, h // 2)
     matrix = cv2.getRotationMatrix2D(center, angle, 1.0)
+
     rotated = cv2.warpAffine(
         image,
         matrix,
